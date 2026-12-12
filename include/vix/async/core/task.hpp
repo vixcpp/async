@@ -634,8 +634,8 @@ namespace vix::async::core
     template <typename T>
     inline task<T> promise_value<T>::get_return_object() noexcept
     {
-      using handle_t = std::coroutine_handle<promise_value<T>>;
-      return task<T>(handle_t::from_promise(*this));
+      using promise_handle_t = std::coroutine_handle<promise_value<T>>;
+      return task<T>(promise_handle_t::from_promise(*this));
     }
 
     /**
@@ -645,8 +645,8 @@ namespace vix::async::core
      */
     inline task<void> promise_value<void>::get_return_object() noexcept
     {
-      using handle_t = std::coroutine_handle<promise_value<void>>;
-      return task<void>(handle_t::from_promise(*this));
+      using promise_handle_t = std::coroutine_handle<promise_value<void>>;
+      return task<void>(promise_handle_t::from_promise(*this));
     }
   } // namespace detail
 
