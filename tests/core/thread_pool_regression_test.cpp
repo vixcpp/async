@@ -1,5 +1,4 @@
 #include <atomic>
-#include <cassert>
 #include <chrono>
 #include <future>
 #include <system_error>
@@ -46,11 +45,12 @@ int main()
 
     const bool accepted = pool.post([&ran]()
                                     { ran.set_value(); });
-    assert(accepted);
-    assert(future.wait_for(1s) == std::future_status::ready);
+    if (!accepted || future.wait_for(1s) != std::future_status::ready)
+      return 1;
 
     pool.stop();
-    assert(!pool.post([]() {}));
+    if (pool.post([]() {}))
+      return 2;
   }
 
   {
@@ -60,7 +60,8 @@ int main()
 
     std::move(rejected_submit(ctx, result)).start(ctx.get_scheduler());
     ctx.run();
-    assert(future.get());
+    if (!future.get())
+      return 3;
   }
 
   {
@@ -83,9 +84,11 @@ int main()
           destroyed.set_value();
         });
 
-    assert(accepted);
+    if (!accepted)
+      return 4;
     allow_destroy.set_value();
-    assert(future.wait_for(2s) == std::future_status::ready);
+    if (future.wait_for(2s) != std::future_status::ready)
+      return 5;
   }
 
   return 0;
