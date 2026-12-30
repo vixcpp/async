@@ -1,0 +1,217 @@
+format = 2
+
+[project]
+name = "vix-async"
+cxx-standard = "c++20"
+
+# Shared test/library warning policy, preserving the module's enabling flags.
+[[targets]]
+name = "warnings"
+kind = "interface"
+default-build = false
+compile = { interface = { warnings = "strict", warning-options = { gnu = ["-Wold-style-cast", "-Wcast-align", "-Woverloaded-virtual", "-Wnull-dereference", "-Wdouble-promotion"] } } }
+
+[[targets]]
+name = "async"
+kind = "static"
+output-name = "vix_async"
+default-build = false
+includes = { public = ["include"] }
+system-includes = { public = ["third_party/asio/include"] }
+definitions = { public = ["VIX_ASYNC_WITH_ASIO=1", "ASIO_STANDALONE=1"] }
+uses = { private = ["warnings"] }
+
+[[targets.source-groups]]
+when = { os = ["linux", "macos", "windows", "android"] }
+sources = [
+  "src/core/io_context.cpp",
+  "src/core/scheduler.cpp",
+  "src/core/signal.cpp",
+  "src/core/thread_pool.cpp",
+  "src/core/timer.cpp",
+  "src/net/asio_dns.cpp",
+  "src/net/asio_net_service.cpp",
+  "src/net/asio_tcp.cpp",
+  "src/net/asio_udp.cpp",
+]
+
+[[targets.platform-requirements]]
+when = { os = ["linux", "macos", "windows", "android"] }
+system = { public = ["threads"] }
+
+[[targets.platform-requirements]]
+when = { os = ["windows"] }
+definitions = { public = ["_WIN32_WINNT=0x0A00"] }
+system = { public = ["ws2_32"] }
+
+[[targets]]
+name = "task-smoke"
+kind = "executable"
+default-build = false
+sources = ["tests/core/task_smoke_test.cpp"]
+uses = { private = ["async", "warnings"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "async.task_smoke"
+target = "task-smoke"
+timeout-ms = 30000
+
+[[targets]]
+name = "cancel-smoke"
+kind = "executable"
+default-build = false
+sources = ["tests/core/cancel_smoke_test.cpp"]
+uses = { private = ["async", "warnings"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "async.cancel_smoke"
+target = "cancel-smoke"
+timeout-ms = 30000
+
+[[targets]]
+name = "scheduler-smoke"
+kind = "executable"
+default-build = false
+sources = ["tests/core/scheduler_smoke_test.cpp"]
+uses = { private = ["async", "warnings"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "async.scheduler_smoke"
+target = "scheduler-smoke"
+timeout-ms = 30000
+
+[[targets]]
+name = "when-smoke"
+kind = "executable"
+default-build = false
+sources = ["tests/core/when_smoke_test.cpp"]
+uses = { private = ["async", "warnings"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "async.when_smoke"
+target = "when-smoke"
+timeout-ms = 30000
+
+[[targets]]
+name = "timer-regression"
+kind = "executable"
+default-build = false
+sources = ["tests/core/timer_regression_test.cpp"]
+uses = { private = ["async", "warnings"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "async.timer_regression"
+target = "timer-regression"
+timeout-ms = 30000
+
+[[targets]]
+name = "thread-pool-regression"
+kind = "executable"
+default-build = false
+sources = ["tests/core/thread_pool_regression_test.cpp"]
+uses = { private = ["async", "warnings"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "async.thread_pool_regression"
+target = "thread-pool-regression"
+timeout-ms = 30000
+
+[[targets]]
+name = "signal-regression"
+kind = "executable"
+default-build = false
+sources = ["tests/core/signal_regression_test.cpp"]
+uses = { private = ["async", "warnings"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "async.signal_regression"
+target = "signal-regression"
+timeout-ms = 30000
+
+[[targets]]
+name = "io-context-regression"
+kind = "executable"
+default-build = false
+sources = ["tests/core/io_context_regression_test.cpp"]
+uses = { private = ["async", "warnings"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "async.io_context_regression"
+target = "io-context-regression"
+timeout-ms = 30000
+
+[[targets]]
+name = "net-cancellation-regression"
+kind = "executable"
+default-build = false
+sources = ["tests/net/net_cancellation_regression_test.cpp"]
+uses = { private = ["async", "warnings"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "async.net_cancellation_regression"
+target = "net-cancellation-regression"
+timeout-ms = 30000
+
+[[targets]]
+name = "network-smoke"
+kind = "executable"
+default-build = false
+sources = ["tests/net/network_smoke_test.cpp"]
+uses = { private = ["async", "warnings"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "async.network_smoke"
+target = "network-smoke"
+timeout-ms = 30000
+
+[[targets]]
+name = "example-00-hello-task"
+kind = "executable"
+default-build = false
+sources = ["examples/00_hello_task.cpp"]
+uses = { private = ["async", "warnings"] }
+
+[[targets]]
+name = "example-01-signal-stop"
+kind = "executable"
+default-build = false
+sources = ["examples/01_signal_stop.cpp"]
+uses = { private = ["async", "warnings"] }
+
+[[targets]]
+name = "example-01-timer"
+kind = "executable"
+default-build = false
+sources = ["examples/01_timer.cpp"]
+uses = { private = ["async", "warnings"] }
+
+[[targets]]
+name = "example-02-thread-pool"
+kind = "executable"
+default-build = false
+sources = ["examples/02_thread_pool.cpp"]
+uses = { private = ["async", "warnings"] }
+
+[[targets]]
+name = "example-04-when-all-any"
+kind = "executable"
+default-build = false
+sources = ["examples/when_all_any.cpp"]
+uses = { private = ["async", "warnings"] }
+
+[[targets]]
+name = "example-03-tcp-echo-server"
+kind = "executable"
+default-build = false
+sources = ["examples/03_tcp_echo_server.cpp"]
+uses = { private = ["async", "warnings"] }
