@@ -196,9 +196,7 @@ tests/
 ```
 
 ```bash
-cmake -S . -B build -DASYNC_BUILD_TESTS=ON
-cmake --build build
-ctest --test-dir build
+vix test async:: --backend native -d /absolute/path/to/vix --fail-fast
 ```
 
 ---
@@ -214,8 +212,8 @@ examples/
 ```
 
 ```bash
-cmake -S . -B build -DASYNC_BUILD_EXAMPLES=ON
-cmake --build build
+vix build async::example-00-hello-task --backend native -d /absolute/path/to/vix
+vix build async::example-01-timer --backend native -d /absolute/path/to/vix
 ```
 
 ---
@@ -223,12 +221,11 @@ cmake --build build
 ## Build requirements
 
 - C++20 compiler
-- CMake ≥ 3.23
-- Asio (standalone, fetched automatically)
+- The current native Vix frontend, or Seed from a prepared source bootstrap
+- The verified, local standalone Asio sources declared by the workspace
 
 ```bash
-cmake -S . -B build -G Ninja
-cmake --build build
+vix build async::async --backend native -d /absolute/path/to/vix
 ```
 
 ---
